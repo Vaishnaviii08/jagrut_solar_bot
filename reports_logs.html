@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JAGRUT Solar Bot - Reports & Logs</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <!-- Load Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    
+    <script>
+        // --- Tailwind Configuration (Theming) ---
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#3498db',
+                        'accent-green': '#2ecc71',
+                        'bg-light': '#f4f7f9',
+                        'card-bg': '#ffffff',
+                        'text-dark': '#2c3e50',
+                        'text-medium': '#7f8c8d',
+                        'status-warning': '#f39c12',
+                        'status-error': '#e74c3c',
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 12px rgba(0, 0, 0, 0.05)',
+                    },
+                    borderRadius: {
+                        'xl': '12px',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* General Styles */
+        body { font-family: 'Inter', sans-serif; background-color: #f4f7f9; }
+        .sidebar { width: 280px; min-width: 280px; background-color: #ffffff; box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05); }
+        .main-content-area { min-height: 100vh; padding: 2rem; }
+        .nav-link { padding: 12px 20px; margin: 4px 0; display: flex; align-items: center; color: #7f8c8d; border-radius: 8px; transition: all 0.2s; cursor: pointer; }
+        .nav-link:hover { background-color: #ecf0f1; color: #3498db; }
+        .nav-link.active { background-color: #e6f0ff; color: #3498db; font-weight: 600; }
+        .icon-wrapper { width: 24px; text-align: center; margin-right: 12px; }
+        .card { border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); }
+        .btn-primary { background-color: #3498db; color: white; padding: 10px 20px; border-radius: 8px; font-weight: 600; transition: background-color 0.2s; }
+        .btn-primary:hover { background-color: #2980b9; }
+        
+        /* Custom UI Elements */
+        .status-pill { padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+        .status-pill.cleaning { background-color: #3498db; color: white; }
+        .status-pill.charging { background-color: #2ecc71; color: white; }
+        .progress-container { height: 8px; background-color: #ecf0f1; border-radius: 4px; overflow: hidden; }
+        .progress-bar { height: 100%; transition: width 0.3s ease; }
+    </style>
+</head>
+<body class="flex antialiased">
+
+    <!-- 1. Left Sidebar Navigation -->
+    <nav class="sidebar flex flex-col h-screen sticky top-0">
+        <div class="p-6 border-b border-gray-100">
+            <h1 class="text-xl font-bold text-text-dark flex items-center">
+                <i class="fas fa-sun text-xl text-primary-blue mr-2"></i>
+                JAGRUT solar bot
+            </h1>
+        </div>
+       <div class="flex-grow p-4">
+    <a href="dashboard.html" class="nav-link" data-page="dashboard">
+        <span class="icon-wrapper"><i class="fas fa-tachometer-alt"></i></span>
+        Dashboard
+    </a>
+    <a href="robot_control.html" class="nav-link" data-page="control">
+        <span class="icon-wrapper"><i class="fas fa-robot"></i></span>
+        Robot Control
+    </a>
+    <a href="system_diagnostics.html" class="nav-link" data-page="diagnostics">
+        <span class="icon-wrapper"><i class="fas fa-stethoscope"></i></span>
+        System Diagnostics
+    </a>
+    <a href="reports_logs.html" class="nav-link" data-page="reports">
+        <span class="icon-wrapper"><i class="fas fa-chart-bar"></i></span>
+        Reports & Logs
+    </a>
+    <a href="user_management.html" class="nav-link" data-page="users">
+        <span class="icon-wrapper"><i class="fas fa-users"></i></span>
+        User Management
+    </a>
+    <a href="support.html" class="nav-link" data-page="support">
+        <span class="icon-wrapper"><i class="fas fa-life-ring"></i></span>
+        Support
+    </a>
+</div>
+        <div class="p-4 border-t border-gray-100 text-sm text-text-medium">
+            <div class="flex items-center justify-between">
+                <span class="flex items-center">
+                    <span class="w-2 h-2 rounded-full bg-accent-green mr-2 animate-pulse"></span>
+                    System Online
+                </span>
+                <button class="text-gray-400 hover:text-primary-blue transition">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 2. Main Content Area -->
+    <main class="flex-1 main-content-area">
+        <!-- Top Bar -->
+        <header class="flex justify-between items-center pb-6">
+            <h2 class="text-2xl font-semibold text-text-dark">Solar Robot Management System</h2>
+            <div class="flex items-center space-x-4">
+                <span class="text-sm font-medium text-gray-500">Welcome Admin</span>
+                <button class="text-gray-500 hover:text-primary-blue relative">
+                    <i class="fas fa-bell text-xl"></i>
+                    <span class="absolute top-0 right-0 w-3 h-3 bg-status-error rounded-full text-white text-xs leading-none flex items-center justify-center -mt-1 -mr-1">3</span>
+                </button>
+                <div class="w-10 h-10 bg-primary-blue rounded-full flex items-center justify-center text-white font-semibold">A</div>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <div id="page-content" class="min-h-[80vh]">
+            <h1 class="text-3xl font-bold mb-8 text-text-dark">Reports & Logs</h1>
+            <p class="text-text-medium mb-6">View and export system reports and activity logs.</p>
+
+            <div class="card p-6">
+               <div class="flex border-b mb-6">
+    <button onclick="switchReportsTab('cleaning')" id="cleaningTab" class="pb-3 px-4 border-b-2 border-primary-blue text-primary-blue font-semibold">Cleaning Logs</button>
+    <button onclick="switchReportsTab('maintenance')" id="maintenanceTab" class="pb-3 px-4 border-b-2 border-transparent text-text-medium hover:text-primary-blue">Maintenance</button>
+    <button onclick="switchReportsTab('system')" id="systemTab" class="pb-3 px-4 border-b-2 border-transparent text-text-medium hover:text-primary-blue">System Logs</button>
+</div>
+
+                <!-- Cleaning Logs Content -->
+<div id="cleaningContent">
+    <!-- Filters and Export -->
+    <div class="flex flex-wrap items-center space-x-4 mb-6">
+        <label class="flex items-center text-text-medium text-sm">
+            <span class="mr-2">Date Range</span>
+            <select class="p-2 border border-gray-300 rounded-lg">
+                <option>Last 7 Days</option>
+                <option>Last 30 Days</option>
+            </select>
+        </label>
+        <label class="flex items-center text-text-medium text-sm">
+            <span class="mr-2">Robot</span>
+            <select class="p-2 border border-gray-300 rounded-lg">
+                <option>All Robots</option>
+                <option>Alpha (RBT-001)</option>
+            </select>
+        </label>
+        <button class="p-2 border border-gray-300 rounded-lg text-text-medium hover:bg-gray-100"><i class="fas fa-filter"></i></button>
+        <button class="p-2 border border-gray-300 rounded-lg text-text-medium hover:bg-gray-100"><i class="fas fa-download"></i></button>
+    </div>
+
+    <h3 class="text-xl font-bold mb-4">Cleaning Activity Logs</h3>
+    <p class="text-text-medium mb-4">Records of all cleaning operations</p>
+    
+    <!-- Search Bar -->
+    <div class="mb-6 relative">
+        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-medium"></i>
+        <input type="text" placeholder="Search logs..." class="w-full p-3 pl-10 border border-gray-300 rounded-lg focus:ring-primary-blue focus:border-primary-blue">
+    </div>
+
+    <!-- Log Table -->
+    <table class="min-w-full divide-y divide-gray-200">
+        <thead>
+            <tr class="text-left text-sm font-semibold text-text-medium uppercase tracking-wider">
+                <th class="py-3">Date & Time</th>
+                <th class="py-3">Robot</th>
+                <th class="py-3">Status</th>
+                <th class="py-3">Duration</th>
+                <th class="py-3 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="bg-card-bg divide-y divide-gray-100 text-text-dark">
+            <tr class="hover:bg-gray-50 transition">
+                <td class="py-4 whitespace-nowrap">2023-06-11 09:30</td>
+                <td class="py-4 whitespace-nowrap">Alpha (RBT-001)</td>
+                <td class="py-4 whitespace-nowrap text-accent-green font-semibold">Completed</td>
+                <td class="py-4 whitespace-nowrap">45 min</td>
+                <td class="py-4 whitespace-nowrap text-right"><button class="text-primary-blue hover:underline font-semibold flex items-center float-right"><i class="fas fa-eye mr-2"></i> View</button></td>
+            </tr>
+            <tr class="hover:bg-gray-50 transition">
+                <td class="py-4 whitespace-nowrap">2023-06-12 09:30</td>
+                <td class="py-4 whitespace-nowrap">Alpha (RBT-001)</td>
+                <td class="py-4 whitespace-nowrap text-accent-green font-semibold">Completed</td>
+                <td class="py-4 whitespace-nowrap">45 min</td>
+                <td class="py-4 whitespace-nowrap text-right"><button class="text-primary-blue hover:underline font-semibold flex items-center float-right"><i class="fas fa-eye mr-2"></i> View</button></td>
+            </tr>
+            <tr class="hover:bg-gray-50 transition">
+                <td class="py-4 whitespace-nowrap">2023-06-13 09:30</td>
+                <td class="py-4 whitespace-nowrap">Alpha (RBT-001)</td>
+                <td class="py-4 whitespace-nowrap text-status-warning font-semibold">Interrupted</td>
+                <td class="py-4 whitespace-nowrap">30 min</td>
+                <td class="py-4 whitespace-nowrap text-right"><button class="text-primary-blue hover:underline font-semibold flex items-center float-right"><i class="fas fa-eye mr-2"></i> View</button></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <div class="flex justify-between items-center mt-6 text-sm text-text-medium">
+        <span>Showing 5 of 25 logs</span>
+        <div class="space-x-2">
+            <button class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100">Previous</button>
+            <button class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100">Next</button>
+        </div>
+    </div>
+</div>
+
+<!-- Maintenance Content -->
+<div id="maintenanceContent" class="hidden">
+    <h3 class="text-xl font-bold mb-4">Maintenance Logs</h3>
+    <p class="text-text-medium mb-4">Records of all maintenance activities</p>
+    
+    <!-- Search Bar -->
+    <div class="mb-6 relative">
+        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-medium"></i>
+        <input type="text" placeholder="Search logs..." class="w-full p-3 pl-10 border border-gray-300 rounded-lg focus:ring-primary-blue focus:border-primary-blue">
+    </div>
+
+    <table class="min-w-full divide-y divide-gray-200">
+        <thead>
+            <tr class="text-left text-sm font-semibold text-text-medium uppercase tracking-wider">
+                <th class="py-3">Date & Time</th>
+                <th class="py-3">Robot</th>
+                <th class="py-3">Type</th>
+                <th class="py-3">Technician</th>
+                <th class="py-3 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="bg-card-bg divide-y divide-gray-100 text-text-dark">
+            <tr class="hover:bg-gray-50 transition">
+                <td class="py-4 whitespace-nowrap">2023-06-10 14:00</td>
+                <td class="py-4 whitespace-nowrap">Alpha (RBT-001)</td>
+                <td class="py-4 whitespace-nowrap">Brush Replacement</td>
+                <td class="py-4 whitespace-nowrap">John Doe</td>
+                <td class="py-4 whitespace-nowrap text-right"><button class="text-primary-blue hover:underline font-semibold flex items-center float-right"><i class="fas fa-eye mr-2"></i> View</button></td>
+            </tr>
+            <tr class="hover:bg-gray-50 transition">
+                <td class="py-4 whitespace-nowrap">2023-06-08 10:00</td>
+                <td class="py-4 whitespace-nowrap">Beta (RBT-002)</td>
+                <td class="py-4 whitespace-nowrap">Battery Check</td>
+                <td class="py-4 whitespace-nowrap">Jane Smith</td>
+                <td class="py-4 whitespace-nowrap text-right"><button class="text-primary-blue hover:underline font-semibold flex items-center float-right"><i class="fas fa-eye mr-2"></i> View</button></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="flex justify-between items-center mt-6 text-sm text-text-medium">
+        <span>Showing 2 of 15 logs</span>
+        <div class="space-x-2">
+            <button class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100">Previous</button>
+            <button class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100">Next</button>
+        </div>
+    </div>
+</div>
+
+<!-- System Logs Content -->
+<div id="systemContent" class="hidden">
+    <h3 class="text-xl font-bold mb-4">System Logs</h3>
+    <p class="text-text-medium mb-4">Technical logs and system events</p>
+    
+    <!-- Search Bar -->
+    <div class="mb-6 relative">
+        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-medium"></i>
+        <input type="text" placeholder="Search logs..." class="w-full p-3 pl-10 border border-gray-300 rounded-lg focus:ring-primary-blue focus:border-primary-blue">
+    </div>
+
+    <table class="min-w-full divide-y divide-gray-200">
+        <thead>
+            <tr class="text-left text-sm font-semibold text-text-medium uppercase tracking-wider">
+                <th class="py-3">Timestamp</th>
+                <th class="py-3">Event Type</th>
+                <th class="py-3">Source</th>
+                <th class="py-3">Message</th>
+                <th class="py-3">Severity</th>
+                <th class="py-3 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="bg-card-bg divide-y divide-gray-100 text-text-dark">
+            <tr class="hover:bg-gray-50 transition">
+                <td class="py-4 whitespace-nowrap">2023-06-11 14:30:10</td>
+                <td class="py-4 whitespace-nowrap">Info</td>
+                <td class="py-4 whitespace-nowrap">Robot RBT-002</td>
+                <td class="py-4">Operation completed s...</td>
+                <td class="py-4 whitespace-nowrap"><span class="px-2 py-1 bg-green-100 text-green-800 text-xs font-semibold rounded">Low</span></td>
+                <td class="py-4 whitespace-nowrap text-right"><button class="text-primary-blue hover:underline font-semibold flex items-center float-right"><i class="fas fa-file-alt mr-2"></i> Details</button></td>
+            </tr>
+            <tr class="hover:bg-gray-50 transition">
+                <td class="py-4 whitespace-nowrap">2023-06-12 10:30:20</td>
+                <td class="py-4 whitespace-nowrap">Warning</td>
+                <td class="py-4 whitespace-nowrap">System</td>
+                <td class="py-4">Low battery warning</td>
+                <td class="py-4 whitespace-nowrap"><span class="px-2 py-1 bg-yellow-100 text-yellow-800 text-xs font-semibold rounded">Medium</span></td>
+                <td class="py-4 whitespace-nowrap text-right"><button class="text-primary-blue hover:underline font-semibold flex items-center float-right"><i class="fas fa-file-alt mr-2"></i> Details</button></td>
+            </tr>
+            <tr class="hover:bg-gray-50 transition">
+                <td class="py-4 whitespace-nowrap">2023-06-13 14:30:30</td>
+                <td class="py-4 whitespace-nowrap">Error</td>
+                <td class="py-4 whitespace-nowrap">Robot RBT-002</td>
+                <td class="py-4">Connection failed</td>
+                <td class="py-4 whitespace-nowrap"><span class="px-2 py-1 bg-red-100 text-red-800 text-xs font-semibold rounded">High</span></td>
+                <td class="py-4 whitespace-nowrap text-right"><button class="text-primary-blue hover:underline font-semibold flex items-center float-right"><i class="fas fa-file-alt mr-2"></i> Details</button></td>
+            </tr>
+            <tr class="hover:bg-gray-50 transition">
+                <td class="py-4 whitespace-nowrap">2023-06-14 10:30:40</td>
+                <td class="py-4 whitespace-nowrap">Warning</td>
+                <td class="py-4 whitespace-nowrap">System</td>
+                <td class="py-4">Low battery warning</td>
+                <td class="py-4 whitespace-nowrap"><span class="px-2 py-1 bg-yellow-100 text-yellow-800 text-xs font-semibold rounded">Medium</span></td>
+                <td class="py-4 whitespace-nowrap text-right"><button class="text-primary-blue hover:underline font-semibold flex items-center float-right"><i class="fas fa-file-alt mr-2"></i> Details</button></td>
+            </tr>
+            <tr class="hover:bg-gray-50 transition">
+                <td class="py-4 whitespace-nowrap">2023-06-15 14:30:50</td>
+                <td class="py-4 whitespace-nowrap">Info</td>
+                <td class="py-4 whitespace-nowrap">Robot RBT-002</td>
+                <td class="py-4">Operation completed s...</td>
+                <td class="py-4 whitespace-nowrap"><span class="px-2 py-1 bg-green-100 text-green-800 text-xs font-semibold rounded">Low</span></td>
+                <td class="py-4 whitespace-nowrap text-right"><button class="text-primary-blue hover:underline font-semibold flex items-center float-right"><i class="fas fa-file-alt mr-2"></i> Details</button></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="flex justify-between items-center mt-6 text-sm text-text-medium">
+        <span>Showing 5 of 120 logs</span>
+        <div class="space-x-2">
+            <button class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100">Previous</button>
+            <button class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100">Next</button>
+        </div>
+    </div>
+</div>
+        <script>// Highlight current page in navigation
+function setActiveNav() {
+    const currentPage = window.location.pathname.split('/').pop() || 'dashboard.html';
+    const navLinks = document.querySelectorAll('.nav-link');
+    
+    navLinks.forEach(link => {
+        link.classList.remove('active');
+        const linkHref = link.getAttribute('href');
+        if (linkHref === currentPage || 
+            (currentPage === '' && linkHref === 'dashboard.html') ||
+            (currentPage === 'index.html' && linkHref === 'dashboard.html')) {
+            link.classList.add('active');
+        }
+    });
+}
+
+// Call on page load
+setActiveNav();
+// Reports tab switching
+function switchReportsTab(tab) {
+    // Hide all content
+    document.getElementById('cleaningContent').classList.add('hidden');
+    document.getElementById('maintenanceContent').classList.add('hidden');
+    document.getElementById('systemContent').classList.add('hidden');
+    
+    // Reset all tab buttons
+    document.getElementById('cleaningTab').classList.remove('border-primary-blue', 'text-primary-blue', 'font-semibold');
+    document.getElementById('cleaningTab').classList.add('border-transparent', 'text-text-medium');
+    
+    document.getElementById('maintenanceTab').classList.remove('border-primary-blue', 'text-primary-blue', 'font-semibold');
+    document.getElementById('maintenanceTab').classList.add('border-transparent', 'text-text-medium');
+    
+    document.getElementById('systemTab').classList.remove('border-primary-blue', 'text-primary-blue', 'font-semibold');
+    document.getElementById('systemTab').classList.add('border-transparent', 'text-text-medium');
+    
+    // Show selected content and highlight button
+    if (tab === 'cleaning') {
+        document.getElementById('cleaningContent').classList.remove('hidden');
+        document.getElementById('cleaningTab').classList.remove('border-transparent', 'text-text-medium');
+        document.getElementById('cleaningTab').classList.add('border-primary-blue', 'text-primary-blue', 'font-semibold');
+    } else if (tab === 'maintenance') {
+        document.getElementById('maintenanceContent').classList.remove('hidden');
+        document.getElementById('maintenanceTab').classList.remove('border-transparent', 'text-text-medium');
+        document.getElementById('maintenanceTab').classList.add('border-primary-blue', 'text-primary-blue', 'font-semibold');
+    } else if (tab === 'system') {
+        document.getElementById('systemContent').classList.remove('hidden');
+        document.getElementById('systemTab').classList.remove('border-transparent', 'text-text-medium');
+        document.getElementById('systemTab').classList.add('border-primary-blue', 'text-primary-blue', 'font-semibold');
+    }
+}
+</script>
+    </main>
+</body>
+</html>

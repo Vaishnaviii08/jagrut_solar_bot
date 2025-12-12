@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JAGRUT Solar Bot - System Diagnostics</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <!-- Load Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    
+    <script>
+        // --- Tailwind Configuration (Theming) ---
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#3498db',
+                        'accent-green': '#2ecc71',
+                        'bg-light': '#f4f7f9',
+                        'card-bg': '#ffffff',
+                        'text-dark': '#2c3e50',
+                        'text-medium': '#7f8c8d',
+                        'status-warning': '#f39c12',
+                        'status-error': '#e74c3c',
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 12px rgba(0, 0, 0, 0.05)',
+                    },
+                    borderRadius: {
+                        'xl': '12px',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* General Styles */
+        body { font-family: 'Inter', sans-serif; background-color: #f4f7f9; }
+        .sidebar { width: 280px; min-width: 280px; background-color: #ffffff; box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05); }
+        .main-content-area { min-height: 100vh; padding: 2rem; }
+        .nav-link { padding: 12px 20px; margin: 4px 0; display: flex; align-items: center; color: #7f8c8d; border-radius: 8px; transition: all 0.2s; cursor: pointer; }
+        .nav-link:hover { background-color: #ecf0f1; color: #3498db; }
+        .nav-link.active { background-color: #e6f0ff; color: #3498db; font-weight: 600; }
+        .icon-wrapper { width: 24px; text-align: center; margin-right: 12px; }
+        .card { border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); }
+        .btn-primary { background-color: #3498db; color: white; padding: 10px 20px; border-radius: 8px; font-weight: 600; transition: background-color 0.2s; }
+        .btn-primary:hover { background-color: #2980b9; }
+        
+        /* Custom UI Elements */
+        .status-pill { padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+        .status-pill.cleaning { background-color: #3498db; color: white; }
+        .status-pill.charging { background-color: #2ecc71; color: white; }
+        .progress-container { height: 8px; background-color: #ecf0f1; border-radius: 4px; overflow: hidden; }
+        .progress-bar { height: 100%; transition: width 0.3s ease; }
+    </style>
+</head>
+<body class="flex antialiased">
+
+    <!-- 1. Left Sidebar Navigation -->
+    <nav class="sidebar flex flex-col h-screen sticky top-0">
+        <div class="p-6 border-b border-gray-100">
+            <h1 class="text-xl font-bold text-text-dark flex items-center">
+                <i class="fas fa-sun text-xl text-primary-blue mr-2"></i>
+                JAGRUT solar bot
+            </h1>
+        </div>
+        <div class="flex-grow p-4">
+    <a href="dashboard.html" class="nav-link" data-page="dashboard">
+        <span class="icon-wrapper"><i class="fas fa-tachometer-alt"></i></span>
+        Dashboard
+    </a>
+    <a href="robot_control.html" class="nav-link" data-page="control">
+        <span class="icon-wrapper"><i class="fas fa-robot"></i></span>
+        Robot Control
+    </a>
+    <a href="system_diagnostics.html" class="nav-link" data-page="diagnostics">
+        <span class="icon-wrapper"><i class="fas fa-stethoscope"></i></span>
+        System Diagnostics
+    </a>
+    <a href="reports_logs.html" class="nav-link" data-page="reports">
+        <span class="icon-wrapper"><i class="fas fa-chart-bar"></i></span>
+        Reports & Logs
+    </a>
+    <a href="user_management.html" class="nav-link" data-page="users">
+        <span class="icon-wrapper"><i class="fas fa-users"></i></span>
+        User Management
+    </a>
+    <a href="support.html" class="nav-link" data-page="support">
+        <span class="icon-wrapper"><i class="fas fa-life-ring"></i></span>
+        Support
+    </a>
+</div>
+        <div class="p-4 border-t border-gray-100 text-sm text-text-medium">
+            <div class="flex items-center justify-between">
+                <span class="flex items-center">
+                    <span class="w-2 h-2 rounded-full bg-accent-green mr-2 animate-pulse"></span>
+                    System Online
+                </span>
+                <button class="text-gray-400 hover:text-primary-blue transition">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 2. Main Content Area -->
+    <main class="flex-1 main-content-area">
+        <!-- Top Bar -->
+        <header class="flex justify-between items-center pb-6">
+            <h2 class="text-2xl font-semibold text-text-dark">Solar Robot Management System</h2>
+            <div class="flex items-center space-x-4">
+                <span class="text-sm font-medium text-gray-500">Welcome Admin</span>
+                <button class="text-gray-500 hover:text-primary-blue relative">
+                    <i class="fas fa-bell text-xl"></i>
+                    <span class="absolute top-0 right-0 w-3 h-3 bg-status-error rounded-full text-white text-xs leading-none flex items-center justify-center -mt-1 -mr-1">3</span>
+                </button>
+                <div class="w-10 h-10 bg-primary-blue rounded-full flex items-center justify-center text-white font-semibold">A</div>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <div id="page-content" class="min-h-[80vh]">
+            <h1 class="text-3xl font-bold mb-8 text-text-dark">System Diagnostics</h1>
+            <p class="text-text-medium mb-6">Monitor system health and perform maintenance checks.</p>
+
+            <div class="card p-6 mb-8">
+                <label class="block w-full md:w-1/3 mb-6">
+                    <span class="text-text-dark font-medium mb-1 block">Select Robot</span>
+                    <select class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-blue focus:border-primary-blue">
+                        <option>Alpha (RBT-001)</option>
+                        <option>Beta (RBT-002)</option>
+                    </select>
+                </label>
+
+               <div class="flex border-b mb-6">
+    <button onclick="switchDiagnosticsTab('components')" id="componentsTab" class="pb-3 px-4 border-b-2 border-primary-blue text-primary-blue font-semibold">Components</button>
+    <button onclick="switchDiagnosticsTab('maintenance')" id="maintenanceTab" class="pb-3 px-4 border-b-2 border-transparent text-text-medium hover:text-primary-blue">Maintenance</button>
+</div>
+
+              <!-- Components Tab Content -->
+<div id="componentsContent">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+        <div>
+            <h3 class="text-xl font-bold mb-4">Battery System</h3>
+            <p class="text-text-medium mb-6">Power management and charging</p>
+            
+            <div class="mb-4">
+                <div class="flex justify-between items-center text-sm font-medium text-text-dark mb-1">
+                    <span class="flex items-center"><i class="fas fa-battery-half mr-2 text-primary-blue"></i>Current Battery Level</span>
+                    <span class="font-bold text-primary-blue">78%</span>
+                </div>
+                <div class="progress-container h-4">
+                    <div class="progress-bar bg-primary-blue" style="width: 78%;"></div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <div class="flex justify-between items-center text-sm font-medium text-text-dark mb-1">
+                    <span class="flex items-center"><i class="fas fa-charging-station mr-2 text-accent-green"></i>Charging Efficiency</span>
+                    <span class="font-bold text-accent-green">95%</span>
+                </div>
+                <div class="progress-container h-4">
+                    <div class="progress-bar bg-accent-green" style="width: 95%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <h3 class="text-xl font-bold mb-4">Motor Performance</h3>
+            <p class="text-text-medium mb-6">Status of drive and brush motors</p>
+            <div class="bg-bg-light p-4 rounded-lg text-sm">
+                <div class="flex justify-between py-2 border-b"><span>Drive Motor:</span> <span class="font-semibold text-accent-green">Operational</span></div>
+                <div class="flex justify-between py-2"><span>Brush Motor RPM:</span> <span class="font-semibold text-text-dark">1200 RPM</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Maintenance Tab Content -->
+<div id="maintenanceContent" class="hidden">
+    <h3 class="text-2xl font-bold mb-2">Maintenance Schedule</h3>
+    <p class="text-text-medium mb-6">Upcoming and past maintenance activities</p>
+    
+    <div class="bg-bg-light p-6 rounded-lg mb-6">
+        <h4 class="text-lg font-bold mb-4">Upcoming Maintenance</h4>
+        
+        <div class="bg-white p-4 rounded-lg mb-3 flex justify-between items-start">
+            <div>
+                <h5 class="font-bold text-text-dark mb-1">Brush Replacement</h5>
+                <p class="text-sm text-text-medium">Robot RBT-001 (Alpha)</p>
+            </div>
+            <span class="px-3 py-1 bg-primary-blue text-white text-xs font-semibold rounded-full">In 5 days</span>
+        </div>
+        
+        <div class="bg-white p-4 rounded-lg flex justify-between items-start">
+            <div>
+                <h5 class="font-bold text-text-dark mb-1">Battery Inspection</h5>
+                <p class="text-sm text-text-medium">Robot RBT-002 (Beta)</p>
+            </div>
+            <span class="px-3 py-1 bg-primary-blue text-white text-xs font-semibold rounded-full">In 3 weeks</span>
+        </div>
+    </div>
+    
+    <div class="mb-6">
+        <h4 class="text-lg font-bold mb-4">Maintenance History</h4>
+        
+        <div class="bg-white p-4 rounded-lg mb-3 flex justify-between items-start border-l-4 border-accent-green">
+            <div>
+                <h5 class="font-bold text-text-dark mb-1">Brush Replacement</h5>
+                <p class="text-sm text-text-medium">Robot RBT-004 (Delta) - 2 weeks ago</p>
+            </div>
+            <i class="fas fa-wrench text-text-medium"></i>
+        </div>
+        
+        <div class="bg-white p-4 rounded-lg mb-3 flex justify-between items-start border-l-4 border-accent-green">
+            <div>
+                <h5 class="font-bold text-text-dark mb-1">Battery Inspection</h5>
+                <p class="text-sm text-text-medium">Robot RBT-003 (Gamma) - 1 month ago</p>
+            </div>
+            <i class="fas fa-wrench text-text-medium"></i>
+        </div>
+        
+        <div class="bg-white p-4 rounded-lg flex justify-between items-start border-l-4 border-accent-green">
+            <div>
+                <h5 class="font-bold text-text-dark mb-1">Full System Check</h5>
+                <p class="text-sm text-text-medium">All Robots - 2 months ago</p>
+            </div>
+            <i class="fas fa-wrench text-text-medium"></i>
+        </div>
+    </div>
+    
+    <button class="w-full btn-primary">Schedule New Maintenance</button>
+</div>
+        <script>// Highlight current page in navigation
+function setActiveNav() {
+    const currentPage = window.location.pathname.split('/').pop() || 'dashboard.html';
+    const navLinks = document.querySelectorAll('.nav-link');
+    
+    navLinks.forEach(link => {
+        link.classList.remove('active');
+        const linkHref = link.getAttribute('href');
+        if (linkHref === currentPage || 
+            (currentPage === '' && linkHref === 'dashboard.html') ||
+            (currentPage === 'index.html' && linkHref === 'dashboard.html')) {
+            link.classList.add('active');
+        }
+    });
+}
+
+// Call on page load
+setActiveNav();
+// Diagnostics tab switching
+function switchDiagnosticsTab(tab) {
+    // Hide all content
+    document.getElementById('componentsContent').classList.add('hidden');
+    document.getElementById('maintenanceContent').classList.add('hidden');
+    
+    // Reset all tab buttons
+    document.getElementById('componentsTab').classList.remove('border-primary-blue', 'text-primary-blue', 'font-semibold');
+    document.getElementById('componentsTab').classList.add('border-transparent', 'text-text-medium');
+    
+    document.getElementById('maintenanceTab').classList.remove('border-primary-blue', 'text-primary-blue', 'font-semibold');
+    document.getElementById('maintenanceTab').classList.add('border-transparent', 'text-text-medium');
+    
+    // Show selected content and highlight button
+    if (tab === 'components') {
+        document.getElementById('componentsContent').classList.remove('hidden');
+        document.getElementById('componentsTab').classList.remove('border-transparent', 'text-text-medium');
+        document.getElementById('componentsTab').classList.add('border-primary-blue', 'text-primary-blue', 'font-semibold');
+    } else if (tab === 'maintenance') {
+        document.getElementById('maintenanceContent').classList.remove('hidden');
+        document.getElementById('maintenanceTab').classList.remove('border-transparent', 'text-text-medium');
+        document.getElementById('maintenanceTab').classList.add('border-primary-blue', 'text-primary-blue', 'font-semibold');
+    }
+}
+</script>
+    </main>
+</body>
+</html>

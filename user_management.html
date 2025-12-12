@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JAGRUT Solar Bot - User Management</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <!-- Load Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    
+    <script>
+        // --- Tailwind Configuration (Theming) ---
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#3498db',
+                        'accent-green': '#2ecc71',
+                        'bg-light': '#f4f7f9',
+                        'card-bg': '#ffffff',
+                        'text-dark': '#2c3e50',
+                        'text-medium': '#7f8c8d',
+                        'status-warning': '#f39c12',
+                        'status-error': '#e74c3c',
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 12px rgba(0, 0, 0, 0.05)',
+                    },
+                    borderRadius: {
+                        'xl': '12px',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* General Styles */
+        body { font-family: 'Inter', sans-serif; background-color: #f4f7f9; }
+        .sidebar { width: 280px; min-width: 280px; background-color: #ffffff; box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05); }
+        .main-content-area { min-height: 100vh; padding: 2rem; }
+        .nav-link { padding: 12px 20px; margin: 4px 0; display: flex; align-items: center; color: #7f8c8d; border-radius: 8px; transition: all 0.2s; cursor: pointer; }
+        .nav-link:hover { background-color: #ecf0f1; color: #3498db; }
+        .nav-link.active { background-color: #e6f0ff; color: #3498db; font-weight: 600; }
+        .icon-wrapper { width: 24px; text-align: center; margin-right: 12px; }
+        .card { border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); }
+        .btn-primary { background-color: #3498db; color: white; padding: 10px 20px; border-radius: 8px; font-weight: 600; transition: background-color 0.2s; }
+        .btn-primary:hover { background-color: #2980b9; }
+        
+        /* Custom UI Elements */
+        .status-pill { padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+        .status-pill.cleaning { background-color: #3498db; color: white; }
+        .status-pill.charging { background-color: #2ecc71; color: white; }
+        .status-pill.admin { background-color: #f39c12; color: white; }
+        .status-pill.manager { background-color: #3498db; color: white; }
+        .status-pill.operator { background-color: #7f8c8d; color: white; }
+        .progress-container { height: 8px; background-color: #ecf0f1; border-radius: 4px; overflow: hidden; }
+        .progress-bar { height: 100%; transition: width 0.3s ease; }
+        /* Modal Styles */
+.modal-backdrop {
+    background-color: rgba(0, 0, 0, 0.6);
+    transition: opacity 0.3s ease;
+}
+.modal-backdrop.show {
+    opacity: 1;
+}
+.modal-content {
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    transform: scale(0.95);
+    opacity: 0;
+}
+.modal-content.show {
+    transform: scale(1);
+    opacity: 1;
+}
+    </style>
+</head>
+<body class="flex antialiased">
+
+    <!-- 1. Left Sidebar Navigation -->
+    <nav class="sidebar flex flex-col h-screen sticky top-0">
+        <div class="p-6 border-b border-gray-100">
+            <h1 class="text-xl font-bold text-text-dark flex items-center">
+                <i class="fas fa-sun text-xl text-primary-blue mr-2"></i>
+                JAGRUT solar bot
+            </h1>
+        </div>
+       <div class="flex-grow p-4">
+    <a href="dashboard.html" class="nav-link" data-page="dashboard">
+        <span class="icon-wrapper"><i class="fas fa-tachometer-alt"></i></span>
+        Dashboard
+    </a>
+    <a href="robot_control.html" class="nav-link" data-page="control">
+        <span class="icon-wrapper"><i class="fas fa-robot"></i></span>
+        Robot Control
+    </a>
+    <a href="system_diagnostics.html" class="nav-link" data-page="diagnostics">
+        <span class="icon-wrapper"><i class="fas fa-stethoscope"></i></span>
+        System Diagnostics
+    </a>
+    <a href="reports_logs.html" class="nav-link" data-page="reports">
+        <span class="icon-wrapper"><i class="fas fa-chart-bar"></i></span>
+        Reports & Logs
+    </a>
+    <a href="user_management.html" class="nav-link" data-page="users">
+        <span class="icon-wrapper"><i class="fas fa-users"></i></span>
+        User Management
+    </a>
+    <a href="support.html" class="nav-link" data-page="support">
+        <span class="icon-wrapper"><i class="fas fa-life-ring"></i></span>
+        Support
+    </a>
+</div>
+        <div class="p-4 border-t border-gray-100 text-sm text-text-medium">
+            <div class="flex items-center justify-between">
+                <span class="flex items-center">
+                    <span class="w-2 h-2 rounded-full bg-accent-green mr-2 animate-pulse"></span>
+                    System Online
+                </span>
+                <button class="text-gray-400 hover:text-primary-blue transition">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 2. Main Content Area -->
+    <main class="flex-1 main-content-area">
+        <!-- Top Bar -->
+        <header class="flex justify-between items-center pb-6">
+            <h2 class="text-2xl font-semibold text-text-dark">Solar Robot Management System</h2>
+            <div class="flex items-center space-x-4">
+                <span class="text-sm font-medium text-gray-500">Welcome Admin</span>
+                <button class="text-gray-500 hover:text-primary-blue relative">
+                    <i class="fas fa-bell text-xl"></i>
+                    <span class="absolute top-0 right-0 w-3 h-3 bg-status-error rounded-full text-white text-xs leading-none flex items-center justify-center -mt-1 -mr-1">3</span>
+                </button>
+                <div class="w-10 h-10 bg-primary-blue rounded-full flex items-center justify-center text-white font-semibold">A</div>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <div id="page-content" class="min-h-[80vh]">
+            <h1 class="text-3xl font-bold mb-8 text-text-dark">User Management</h1>
+            <p class="text-text-medium mb-6">Manage user accounts and permissions.</p>
+
+            <!-- Access Restriction Alert -->
+            <div class="bg-primary-blue/10 text-primary-blue p-4 rounded-xl mb-6 flex items-center">
+                <i class="fas fa-lock text-xl mr-3"></i>
+                <div>
+                    <h3 class="font-semibold">Access Restriction</h3>
+                    <p class="text-sm">System access is restricted to Administrator and Manager roles only.</p>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center mb-6">
+                <div class="relative w-full max-w-sm">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-medium"></i>
+                    <input type="text" placeholder="Search users..." class="w-full p-3 pl-10 border border-gray-300 rounded-lg focus:ring-primary-blue focus:border-primary-blue">
+                </div>
+               <button onclick="showAddUserModal()" class="btn-primary flex items-center space-x-2">
+    <i class="fas fa-user-plus"></i>
+    <span>Add User</span>
+</button>
+            </div>
+
+            <!-- User Accounts Table -->
+            <div class="card p-6 mb-8">
+                <h3 class="text-xl font-bold mb-4">User Accounts</h3>
+                <p class="text-text-medium mb-4">Manage user accounts and their access levels</p>
+                
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead>
+                        <tr class="text-left text-sm font-semibold text-text-medium uppercase tracking-wider">
+                            <th class="py-3">User</th>
+                            <th class="py-3">Name</th>
+                            <th class="py-3">Email</th>
+                            <th class="py-3">Role</th>
+                            <th class="py-3">Status</th>
+                            <th class="py-3">Last Login</th>
+                            <th class="py-3 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-card-bg divide-y divide-gray-100 text-text-dark">
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="py-4 whitespace-nowrap w-10"><div class="w-8 h-8 bg-primary-blue rounded-full"></div></td>
+                            <td class="py-4 whitespace-nowrap font-semibold">John Doe</td>
+                            <td class="py-4 whitespace-nowrap text-sm">john.doe@example.com</td>
+                            <td class="py-4 whitespace-nowrap"><span class="status-pill admin">Admin</span></td>
+                            <td class="py-4 whitespace-nowrap text-accent-green font-semibold"><i class="fas fa-circle text-xs mr-1"></i> Active</td>
+                            <td class="py-4 whitespace-nowrap">2h ago</td>
+                            <td class="py-4 whitespace-nowrap text-right space-x-4">
+                                <button class="text-text-medium hover:text-primary-blue"><i class="fas fa-pencil-alt"></i></button>
+                                <button class="text-text-medium hover:text-status-error"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="py-4 whitespace-nowrap w-10"><div class="w-8 h-8 bg-accent-green rounded-full"></div></td>
+                            <td class="py-4 whitespace-nowrap font-semibold">Jane Smith</td>
+                            <td class="py-4 whitespace-nowrap text-sm">jane.smith@example.com</td>
+                            <td class="py-4 whitespace-nowrap"><span class="status-pill manager">Manager</span></td>
+                            <td class="py-4 whitespace-nowrap text-accent-green font-semibold"><i class="fas fa-circle text-xs mr-1"></i> Active</td>
+                            <td class="py-4 whitespace-nowrap">1d ago</td>
+                            <td class="py-4 whitespace-nowrap text-right space-x-4">
+                                <button class="text-text-medium hover:text-primary-blue"><i class="fas fa-pencil-alt"></i></button>
+                                <button class="text-text-medium hover:text-status-error"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="py-4 whitespace-nowrap w-10"><div class="w-8 h-8 bg-status-warning rounded-full"></div></td>
+                            <td class="py-4 whitespace-nowrap font-semibold">Robert Johnson</td>
+                            <td class="py-4 whitespace-nowrap text-sm">robert.johnson@example.com</td>
+                            <td class="py-4 whitespace-nowrap"><span class="status-pill operator">Operator</span></td>
+                            <td class="py-4 whitespace-nowrap text-accent-green font-semibold"><i class="fas fa-circle text-xs mr-1"></i> Active</td>
+                            <td class="py-4 whitespace-nowrap">3d ago</td>
+                            <td class="py-4 whitespace-nowrap text-right space-x-4">
+                                <button class="text-text-medium hover:text-primary-blue"><i class="fas fa-pencil-alt"></i></button>
+                                <button class="text-text-medium hover:text-status-error"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                        <!-- More rows -->
+                    </tbody>
+                </table>
+                <!-- Pagination -->
+                <div class="flex justify-between items-center mt-6 text-sm text-text-medium">
+                    <span>Showing 3 of 10 users</span>
+                    <div class="space-x-2">
+                        <button class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100">Previous</button>
+                        <button class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100">Next</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Role Management & Activity Log -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="card p-6 border-t-4 border-primary-blue">
+                    <h3 class="text-xl font-bold mb-4">Role Management</h3>
+                    <p class="text-text-medium mb-6">Configure user roles and permissions</p>
+                    
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center py-2 border-b">
+                            <div><p class="font-semibold text-text-dark">Administrator</p><p class="text-sm text-text-medium">Full system access and control</p></div>
+                            <span class="status-pill cleaning">Full Access</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b">
+                            <div><p class="font-semibold text-text-dark">Manager</p><p class="text-sm text-text-medium">Can manage robots and view reports</p></div>
+                            <span class="status-pill cleaning">Full Access</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b">
+                            <div><p class="font-semibold text-text-dark">Operator</p><p class="text-sm text-text-medium">Can view diagnostics only</p></div>
+                            <span class="status-pill operator">Limited Access</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2">
+                            <div><p class="font-semibold text-text-dark">Viewer</p><p class="text-sm text-text-medium">Read-only access to dashboard</p></div>
+                            <span class="status-pill operator">Limited Access</span>
+                        </div>
+                    </div>
+                    <button class="mt-6 text-primary-blue font-semibold flex items-center space-x-2 hover:text-blue-700">
+                        <i class="fas fa-plus"></i>
+                        <span>Add New Role</span>
+                    </button>
+                </div>
+
+                <div class="card p-6 border-t-4 border-accent-green">
+                    <h3 class="text-xl font-bold mb-4">Activity Log</h3>
+                    <p class="text-text-medium mb-6">Recent user activity and system events</p>
+                    
+                    <div class="space-y-4">
+                        <!-- Log Entry 1 -->
+                        <div class="flex items-start space-x-3">
+                            <div class="w-8 h-8 rounded-full bg-primary-blue flex items-center justify-center text-white font-bold text-sm">JD</div>
+                            <div>
+                                <p class="text-text-dark font-medium">John Doe updated robot settings</p>
+                                <p class="text-xs text-text-medium">2 hours ago</p>
+                            </div>
+                        </div>
+                        <!-- Log Entry 2 -->
+                        <div class="flex items-start space-x-3">
+                            <div class="w-8 h-8 rounded-full bg-accent-green flex items-center justify-center text-white font-bold text-sm">JS</div>
+                            <div>
+                                <p class="text-text-dark font-medium">Jane Smith scheduled maintenance</p>
+                                <p class="text-xs text-text-medium">5 hours ago</p>
+                            </div>
+                        </div>
+                        <!-- Log Entry 3 -->
+                        <div class="flex items-start space-x-3">
+                            <div class="w-8 h-8 rounded-full bg-primary-blue flex items-center justify-center text-white font-bold text-sm">JD</div>
+                            <div>
+                                <p class="text-text-dark font-medium">John Doe added a new robot</p>
+                                <p class="text-xs text-text-medium">2 days ago</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="w-full btn-primary mt-6 bg-gray-200 text-text-dark hover:bg-gray-300">View All Activity</button>
+                </div>
+            </div>
+        </div>
+        <script>// Highlight current page in navigation
+function setActiveNav() {
+    const currentPage = window.location.pathname.split('/').pop() || 'dashboard.html';
+    const navLinks = document.querySelectorAll('.nav-link');
+    
+    navLinks.forEach(link => {
+        link.classList.remove('active');
+        const linkHref = link.getAttribute('href');
+        if (linkHref === currentPage || 
+            (currentPage === '' && linkHref === 'dashboard.html') ||
+            (currentPage === 'index.html' && linkHref === 'dashboard.html')) {
+            link.classList.add('active');
+        }
+    });
+}
+
+// Call on page load
+setActiveNav();
+// Add User Modal Functions
+function showAddUserModal() {
+    const modal = document.getElementById('addUserModal');
+    const backdrop = modal;
+    const content = modal.querySelector('.modal-content');
+    
+    modal.classList.remove('hidden');
+    
+    setTimeout(() => {
+        backdrop.classList.add('show');
+        content.classList.add('show');
+    }, 10);
+}
+
+function hideAddUserModal() {
+    const modal = document.getElementById('addUserModal');
+    const backdrop = modal;
+    const content = modal.querySelector('.modal-content');
+    
+    backdrop.classList.remove('show');
+    content.classList.remove('show');
+    
+    setTimeout(() => {
+        modal.classList.add('hidden');
+        document.getElementById('addUserForm').reset();
+    }, 300);
+}
+
+// Handle form submission
+document.addEventListener('DOMContentLoaded', () => {
+    const addUserForm = document.getElementById('addUserForm');
+    if (addUserForm) {
+        addUserForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const userName = document.getElementById('userName').value;
+            const userEmail = document.getElementById('userEmail').value;
+            const userRole = document.getElementById('userRole').value;
+            const accessLevel = document.querySelector('input[name="accessLevel"]:checked').value;
+            
+            console.log('New User:', { userName, userEmail, userRole, accessLevel });
+            
+            // Close modal
+            hideAddUserModal();
+        });
+    }
+    
+    // Close modal when clicking outside
+    const addUserModal = document.getElementById('addUserModal');
+    if (addUserModal) {
+        addUserModal.addEventListener('click', (e) => {
+            if (e.target.id === 'addUserModal') {
+                hideAddUserModal();
+            }
+        });
+    }
+    
+    // Update warning based on role selection
+    const userRoleSelect = document.getElementById('userRole');
+    if (userRoleSelect) {
+        userRoleSelect.addEventListener('change', (e) => {
+            const roleWarning = document.getElementById('roleWarning');
+            const role = e.target.value.toLowerCase();
+            
+            if (role === 'operator' || role === 'viewer') {
+                roleWarning.classList.remove('hidden');
+            } else {
+                roleWarning.classList.add('hidden');
+            }
+        });
+    }
+});
+</script>
+<!-- Add User Modal -->
+<div id="addUserModal" class="fixed inset-0 hidden z-50 flex items-center justify-center modal-backdrop">
+    <div class="modal-content bg-card-bg p-8 rounded-xl shadow-2xl w-full max-w-lg">
+        <div class="flex justify-between items-center mb-4">
+            <div>
+                <h3 class="text-2xl font-bold text-text-dark">Add New User</h3>
+                <p class="text-text-medium text-sm">Create a new user account and set their permissions.</p>
+            </div>
+            <button onclick="hideAddUserModal()" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <form id="addUserForm" class="space-y-4 mt-6">
+            <div class="grid grid-cols-3 gap-4">
+                <div>
+                    <label for="userName" class="block mb-2 font-medium text-text-dark">Name</label>
+                    <input type="text" id="userName" required class="w-full p-3 border-2 border-primary-blue rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue">
+                </div>
+                <div>
+                    <label for="userEmail" class="block mb-2 font-medium text-text-dark">Email</label>
+                    <input type="email" id="userEmail" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue">
+                </div>
+                <div>
+                    <label for="userRole" class="block mb-2 font-medium text-text-dark">Role</label>
+                    <select id="userRole" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue">
+                        <option>Admin</option>
+                        <option>Manager</option>
+                        <option selected>Operator</option>
+                        <option>Viewer</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="roleWarning" class="bg-yellow-50 border border-yellow-200 text-yellow-800 p-3 rounded-lg text-sm flex items-start">
+                <i class="fas fa-exclamation-triangle mt-0.5 mr-2"></i>
+                <span><strong>Note:</strong> This role has limited system access.</span>
+            </div>
+            
+            <div>
+                <label class="block mb-3 font-medium text-text-dark">Access Level</label>
+                <div class="space-y-2">
+                    <label class="flex items-center cursor-pointer">
+                        <input type="radio" name="accessLevel" value="full" class="mr-3">
+                        <span class="text-text-dark">Full Access</span>
+                    </label>
+                    <label class="flex items-center cursor-pointer">
+                        <input type="radio" name="accessLevel" value="limited" checked class="mr-3">
+                        <span class="text-text-dark">Limited Access</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="flex justify-end space-x-3 pt-4">
+                <button type="button" onclick="hideAddUserModal()" class="px-6 py-2 border border-gray-300 text-text-medium rounded-lg hover:bg-gray-100 transition">Cancel</button>
+                <button type="submit" class="btn-primary">Add User</button>
+            </div>
+        </form>
+    </div>
+</div>
+    </main>
+</body>
+</html>
